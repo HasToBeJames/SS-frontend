@@ -1,7 +1,7 @@
 "use client";
 
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { fetchInvoiceAnnouncements } from "@/lib/api";
+import { fetchInvoiceAnnouncements } from "@/lib/api/invoiceAnnouncements";
 import { fetchIpfsText } from "@/lib/ipfs";
 
 export const announcementsQueryKey = (invoiceId: string) =>

@@ -3285,48 +3285,7 @@ export async function fetchRolloverExecutedEvents(
   return res.json();
 }
 
-// ---------------------------------------------------------------------------
-// Issuer announcements (#502)
-// ---------------------------------------------------------------------------
-
-export const ANNOUNCEMENT_CATEGORIES = [
-  "update",
-  "milestone",
-  "warning",
-  "event",
-] as const;
-
-export type AnnouncementCategory = (typeof ANNOUNCEMENT_CATEGORIES)[number];
-
-export interface InvoiceAnnouncement {
-  id: string;
-  category: AnnouncementCategory;
-  title: string;
-  /** ISO timestamp the announcement was posted on-chain. */
-  created_at: string;
-  /** IPFS hash (CID or ipfs:// URI) of the full announcement body. */
-  content_hash: string;
-}
-
-export interface InvoiceAnnouncementsResponse {
-  announcements: InvoiceAnnouncement[];
-  next_cursor?: string | null;
-  has_more: boolean;
-}
-
-export async function fetchInvoiceAnnouncements(
-  invoiceId: string,
-  cursor?: string,
-  limit = 5,
-): Promise<InvoiceAnnouncementsResponse> {
-  const params = new URLSearchParams({ limit: String(limit) });
-  if (cursor) params.set("cursor", cursor);
-  const res = await fetch(
-    `${API_BASE}/invoices/${encodeURIComponent(invoiceId)}/announcements?${params}`,
-  );
-  if (!res.ok) throw new Error("Failed to fetch announcements");
-  return res.json();
-}
+export * from "./invoiceAnnouncements";
 
 // ---------------------------------------------------------------------------
 // Syndicate co-investment (#507)
@@ -3712,38 +3671,7 @@ export async function deleteScheduledContribution(
   }
 }
 
-// ---------------------------------------------------------------------------
-// Referral tier (#513)
-// ---------------------------------------------------------------------------
-
-export const REFERRAL_TIERS = ["standard", "plus", "elite"] as const;
-
-export type ReferralTierName = (typeof REFERRAL_TIERS)[number];
-
-export interface ReferralTierDefinition {
-  tier: ReferralTierName;
-  /** Cumulative referred volume needed to reach this tier. */
-  threshold: number;
-  /** Commission earned on referred volume, in percent. */
-  commission_rate: number;
-}
-
-export interface ReferralTierStatus {
-  tier: ReferralTierName;
-  /** Cumulative volume invested by the investors this wallet referred. */
-  cumulative_referred_volume: number;
-  tiers: ReferralTierDefinition[];
-}
-
-export async function fetchReferralTier(
-  wallet: string,
-): Promise<ReferralTierStatus> {
-  const res = await fetch(
-    `${API_BASE}/referrals/${encodeURIComponent(wallet)}/tier`,
-  );
-  if (!res.ok) throw new Error("Failed to fetch referral tier");
-  return res.json();
-}
+export * from "./referralTiers";
 
 /* ─── Order book depth (#503) ─── */
 
@@ -5598,53 +5526,9 @@ export async function voteOnExtension(
   return res.json();
 }
 
-// ---------------------------------------------------------------------------
-// Issuer blacklist
-// ---------------------------------------------------------------------------
+export * from "./issuerBlacklist";
 
-export interface IssuerBlacklistStatus {
-  is_blacklisted: boolean;
-  reason: string | null;
-  blacklisted_at: string | null;
-}
-
-export async function fetchIssuerBlacklist(
-  wallet: string,
-): Promise<IssuerBlacklistStatus> {
-  const res = await fetch(
-    `${API_BASE}/issuers/${encodeURIComponent(wallet)}/blacklist`,
-  );
-  if (res.status === 404)
-    return { is_blacklisted: false, reason: null, blacklisted_at: null };
-  if (!res.ok) throw new Error("Failed to fetch issuer blacklist status");
-  const raw = await res.json();
-  return {
-    is_blacklisted: Boolean(raw.is_blacklisted ?? raw.isBlacklisted),
-    reason: raw.reason ?? null,
-    blacklisted_at: raw.blacklisted_at ?? raw.blacklistedAt ?? null,
-  };
-}
-
-/* ─── Investor onboarding bonus (#529) ─────────────────────────────────────── */
-
-export interface OnboardingBonus {
-  /** `true` once the wallet has claimed the bonus on its first investment. */
-  is_claimed: boolean;
-  /** Bonus yield in basis points; the chip falls back to 50 (0.5%) when absent. */
-  bonus_yield_bps?: number;
-}
-
-/** Resolves `null` when the backend has no record of the wallet (404). */
-export async function fetchOnboardingBonus(
-  wallet: string,
-): Promise<OnboardingBonus | null> {
-  const res = await fetch(
-    `${API_BASE}/investors/${encodeURIComponent(wallet)}/onboarding-bonus`,
-  );
-  if (res.status === 404) return null;
-  if (!res.ok) throw new Error("Failed to fetch onboarding bonus");
-  return res.json();
-}
+export * from "./investorOnboarding";
 
 /* ─── Investor alert preferences (#531) ────────────────────────────────────── */
 
